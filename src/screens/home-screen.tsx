@@ -20,6 +20,7 @@ import {
 } from '../actions/home-action';
 import { connect } from 'react-redux';
 import Geolocation from '@react-native-community/geolocation';
+import ForecastScreen from './forecast';
 
 // import SearchImg from '../assets/images/search.png';
 
@@ -81,7 +82,7 @@ const HomeScreen = (props: any) => {
         { enableHighAccuracy: false, timeout: 5000, maximumAge: 10000 },
       );
     }
-  }, []);
+  }, [props.is_location_access]);
 
   const refreshData = () => {
     setLoader(true);
@@ -343,6 +344,7 @@ const HomeScreen = (props: any) => {
           <Text>Loading ....</Text>
         </View>
       )}
+      <ForecastScreen />
     </View>
   );
 };

@@ -1,10 +1,18 @@
 import { WeatherApiKey } from '../env';
 import { homeSetData } from '../reducers/home-reducer';
 
+/**
+ * @description  function to set all data on home page
+ * @returns
+ */
 export const HomeSetData = (name: string, value: any) => (dispatch: any) => {
   dispatch(homeSetData({ name, value }));
 };
 
+/**
+ * @description  function to get state, city and country
+ * @returns
+ */
 export const HomeGetLocationValue =
   (lat?: string, lon?: string) => (dispatch: any, getState: any) => {
     let { location } = getState().home_store;
@@ -26,10 +34,12 @@ export const HomeGetLocationValue =
             name: 'location_obj',
             value: {
               city: data[0]['name'],
-              country: data[0]['country'] === 'IN' && 'INDIA',
+              country:
+                data[0]['country'] === 'IN' ? 'INDIA' : data[0]['country'],
             },
           }),
         );
+        dispatch(HomeGetForecastList(data[0]['name']));
       })
       .catch(err => {
         console.log(err);
@@ -37,6 +47,10 @@ export const HomeGetLocationValue =
       });
   };
 
+/**
+ * @description  function to  get temperture and weather condition
+ * @returns
+ */
 export const HomeGetTemperature = () => (dispatch: any, getState: any) => {
   let { location } = getState().home_store;
   console.log('weatherApikey', WeatherApiKey);
@@ -61,16 +75,6 @@ export const HomeGetTemperature = () => (dispatch: any, getState: any) => {
 
       dispatch(
         homeSetData({
-          name: 'location_obj',
-          value: {
-            city: data.name,
-            country: data.sys.country === 'IN' && 'INDIA',
-          },
-        }),
-      );
-
-      dispatch(
-        homeSetData({
           name: 'weather_data',
           value: {
             humidity: data.main.humidity,
@@ -86,6 +90,10 @@ export const HomeGetTemperature = () => (dispatch: any, getState: any) => {
     });
 };
 
+/**
+ * @description  function to get weather condition acc. to different city searching
+ * @returns
+ */
 export const HomeGetCityWeather =
   (city_name: string) => (dispatch: any, getState: any) => {
     let { location } = getState().home_store;
@@ -109,16 +117,6 @@ export const HomeGetCityWeather =
           }),
         );
 
-        // dispatch(
-        //   homeSetData({
-        //     name: 'location_obj',
-        //     value: {
-        //       city: data.name,
-        //       country: data.sys.country === 'IN' && 'INDIA',
-        //     },
-        //   }),
-        // );
-
         dispatch(
           homeSetData({
             name: 'weather_data',
@@ -135,5 +133,38 @@ export const HomeGetCityWeather =
       .catch(err => {
         console.log(err);
         return Promise.reject();
+      });
+  };
+
+// Getting 5 day forecast
+
+export const HomeGetForecastList =
+  (city: string) => (dispatch: any, getState: any) => {
+    fetch(
+      `https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${WeatherApiKey}`,
+      { method: 'GET' },
+    )
+      .then(res => (res.ok ? res.json() : Promise.reject()))
+      .then(data => {
+        console.log('forecast', data);
+        const forecast_list = [];
+        for (let i = 0; i < data.list.length; i++) {
+          let len = forecast_list.length;
+          if (len == 5) break;
+          const date = data.list[i]['dt_txt'].split(' ')[0];
+
+          if (len > 1 && date == forecast_list[len - 1]['date']) continue;
+
+          const icon = data.list[i]['weather'][0]['icon'];
+          const weather = data.list[i]['weather'][0]['main'];
+          const temp = data.list[i]['main']['temp'];
+
+          forecast_list.push({ date, temp, weather, icon });
+        }
+
+        dispatch(homeSetData({ name: 'forecast_list', value: forecast_list }));
+      })
+      .catch(err => {
+        console.log(err);
       });
   };

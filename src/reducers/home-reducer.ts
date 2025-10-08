@@ -11,6 +11,7 @@ const CredentialInitialState: HomeState = {
   weather_data: {},
   temperature: {},
   location_obj: {},
+  forecast_list: [],
 };
 
 export const HomeReducer = createSlice({

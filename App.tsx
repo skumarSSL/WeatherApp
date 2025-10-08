@@ -13,6 +13,7 @@ import {
 import HomeScreen from './src/screens/home-screen';
 import { Provider } from 'react-redux';
 import { store } from './src/reducers/store';
+import ForecastScreen from './src/screens/forecast';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -33,6 +34,7 @@ function AppContent() {
   return (
     <View style={styles.container}>
       <HomeScreen />
+      {/* <ForecastScreen /> */}
     </View>
   );
 }
