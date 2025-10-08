@@ -94,7 +94,7 @@ const HomeScreen = (props: any) => {
           props.Home_Get_Location_Value(),
         ]).then(() => {
           setLoader(false);
-          Toast.success('Success');
+          // Toast.success('Success');
         });
         setCityName(props.weather_data?.city ?? '');
       },
