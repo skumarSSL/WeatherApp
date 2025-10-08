@@ -1,28 +1,27 @@
 import React, { useEffect, useState } from 'react';
+import { connect } from 'react-redux';
+import { PermissionsAndroid, Platform } from 'react-native';
+import ToastManager, { Toast } from 'toastify-react-native';
+import Geolocation from '@react-native-community/geolocation';
+
 import {
-  Alert,
-  Button,
   Image,
   InteractionManager,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import { PermissionsAndroid, Platform } from 'react-native';
+
 import {
   HomeGetCityWeather,
   HomeGetLocationValue,
   HomeGetTemperature,
   HomeSetData,
 } from '../actions/home-action';
-import { connect } from 'react-redux';
-import Geolocation from '@react-native-community/geolocation';
-import ForecastScreen from './forecast';
 
-// import SearchImg from '../assets/images/search.png';
+import ForecastScreen from './forecast';
 
 const styles = StyleSheet.create({
   input: {
@@ -77,7 +76,7 @@ const HomeScreen = (props: any) => {
           setCityName(props.weather_data?.city ?? '');
         },
         error => {
-          console.error(error);
+          Toast.error('Please try again !');
         },
         { enableHighAccuracy: false, timeout: 5000, maximumAge: 10000 },
       );
@@ -93,13 +92,14 @@ const HomeScreen = (props: any) => {
         Promise.all([
           props.Home_Get_Temperature(),
           props.Home_Get_Location_Value(),
-        ]).then(values => {
+        ]).then(() => {
           setLoader(false);
+          Toast.success('Success');
         });
         setCityName(props.weather_data?.city ?? '');
       },
       error => {
-        console.error(error);
+        Toast.error('Please try again !');
       },
       { enableHighAccuracy: false, timeout: 5000, maximumAge: 10000 },
     );
@@ -134,8 +134,6 @@ const HomeScreen = (props: any) => {
         setLoader(false);
       });
   };
-
-  // console.log('location_obj', props.location_obj);
 
   return (
     <View
@@ -345,6 +343,7 @@ const HomeScreen = (props: any) => {
         </View>
       )}
       <ForecastScreen />
+      <ToastManager />
     </View>
   );
 };
